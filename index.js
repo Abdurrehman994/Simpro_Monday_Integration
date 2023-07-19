@@ -3,11 +3,11 @@ const express = require("express");
 // Create an Express app and listen for incoming requests on port 3000
 const app = express();
 const router = express.Router();
-const port = process.env.PORT || 5000;
+const port = 3000;
 
 // Use middleware to parse incoming requests with JSON and URL-encoded payloads
-app.use(express.json());
-app.use(express.urlencoded());
+// app.use(express.json());
+// app.use(express.urlencoded());
 
 // Error handling middleware
 app.use((err, req, res, next) => {

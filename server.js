@@ -1,5 +1,7 @@
+// import express from "express";
+// import axios from "axios";
 const express = require("express");
-const axios = require("axios");
+// const axios = require("axios");
 
 const app = express();
 app.use(express.json());
@@ -138,12 +140,10 @@ const updateSingleValue = async (
                 `;
   }
 
-  const response = await executeAPI(query);
-
   //   console.log(query);
 };
 // Endpoint for handling the POST request
-app.get("/send-data-to-monday", async (req, res) => {
+const start = async (req, res) => {
   try {
     const item_name = "first item";
     const board_id = 4655960067;
@@ -183,34 +183,36 @@ app.get("/send-data-to-monday", async (req, res) => {
     let boardid;
     // create item
     response = await createItem(board_id, group_id, item_name, column_values);
-    res.status(200).json(response);
+    console.log(response.response.data);
+    // res.status(200).json(response);
     //getting board_id
-    boardid = await getBoardId(board_name);
-    console.log("board_id:", boardid);
-    //getting column_id
-    let column_name = "Simpro status";
-    let column_id;
-    column_id = await getColumnId(board_id, column_name);
-    console.log("column_id:", column_id);
-    //getting column_type
-    let column_type;
-    column_type = await getColumnType(board_id, column_name);
-    console.log("column_type:", column_type);
-    //getting item_id
-    let item_id;
-    let column_value = "first item 3";
-    item_id = await getItemId(board_id, "name", column_value);
-    console.log("item id: ", item_id);
+    // boardid = await getBoardId(board_name);
+    // console.log("board_id:", boardid);
+    // //getting column_id
+    // let column_name = "Simpro status";
+    // let column_id;
+    // column_id = await getColumnId(board_id, column_name);
+    // console.log("column_id:", column_id);
+    // //getting column_type
+    // let column_type;
+    // column_type = await getColumnType(board_id, column_name);
+    // console.log("column_type:", column_type);
+    // //getting item_id
+    // let item_id;
+    // let column_value = "first item 3";
+    // item_id = await getItemId(board_id, "name", column_value);
+    // console.log("item id: ", item_id);
 
     // simproStatusBoardId = await getBoardId("Simpro status");
+    // console.log("simproStatusBoardID", simproStatusBoardId);
     // let status_name = "Quote : SV - Not Required";
     // let statusId = await getItemId(simproStatusBoardId, "name", status_name);
     // console.log("Simpro status id:", statusId);
     // updating singlevalue
     // let value = "test4";
-    let value = [4542791737, 4655813322, 4542791945];
-    updateSingleValue(item_id, board_id, column_id, value, column_type);
-    console.log("updated");
+    // let value = [4542791737, 4655813322, 4542791945];
+    // updateSingleValue(item_id, board_id, column_id, value, column_type);
+    // console.log("updated");
     // updateSingleValue(
     //   item_id,
     //   board_id,
@@ -220,11 +222,14 @@ app.get("/send-data-to-monday", async (req, res) => {
     // );
   } catch (error) {
     console.error("Error creating item:", error.message);
-    res.status(500).json({ success: false, message: error.message });
+    // res.status(500).json({ success: false, message: error.message });
   }
-});
+};
 
 // Start the server
 app.listen(3000, () => {
   console.log("Server is running on port 3000");
 });
+module.exports = {
+  createItem, // Export the createItem function
+};

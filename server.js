@@ -45,6 +45,22 @@ const createItem = async (board_id, group_id, item_name, column_values) => {
       `;
   return await executeAPI(query);
 };
+const updateItem = async (board_id, item_id, column_values) => {
+  const str = JSON.stringify(column_values).replaceAll('"', '\\"');
+  const query = `
+  mutation {
+    change_multiple_column_values(
+      item_id: ${item_id},
+      board_id: ${board_id},
+      column_values: "${str}"
+    ) {
+      id
+    }
+  }
+  
+      `;
+  return await executeAPI(query);
+};
 const getBoardId = async (board_name) => {
   let board_id;
   const query = `query {
@@ -143,7 +159,7 @@ const updateSingleValue = async (
   //   console.log(query);
 };
 // Endpoint for handling the POST request
-const start = async (req, res) => {
+app.get("/send-data-to-monday", async (req, res) => {
   try {
     const item_name = "first item";
     const board_id = 4655960067;
@@ -180,11 +196,18 @@ const start = async (req, res) => {
       text0: "22",
       dropdown5: "work,play",
     };
-    let boardid;
+
     // create item
-    response = await createItem(board_id, group_id, item_name, column_values);
-    console.log(response.response.data);
+    // response = await createItem(board_id, group_id, item_name, column_values);
+    // console.log(response.response.data);
     // res.status(200).json(response);
+    // updating item
+    let item_id = 4855467928;
+    response = await updateItem(board_id, item_id, column_values);
+    console.log(response.response.data);
+    res.status(200).json(response);
+
+    // let boardid;
     //getting board_id
     // boardid = await getBoardId(board_name);
     // console.log("board_id:", boardid);
@@ -199,9 +222,9 @@ const start = async (req, res) => {
     // console.log("column_type:", column_type);
     // //getting item_id
     // let item_id;
-    // let column_value = "first item 3";
-    // item_id = await getItemId(board_id, "name", column_value);
-    // console.log("item id: ", item_id);
+    let column_value = "first item 3";
+    item_id = await getItemId(board_id, "name", column_value);
+    console.log("item id: ", item_id);
 
     // simproStatusBoardId = await getBoardId("Simpro status");
     // console.log("simproStatusBoardID", simproStatusBoardId);
@@ -224,7 +247,7 @@ const start = async (req, res) => {
     console.error("Error creating item:", error.message);
     // res.status(500).json({ success: false, message: error.message });
   }
-};
+});
 
 // Start the server
 app.listen(3000, () => {
@@ -232,4 +255,6 @@ app.listen(3000, () => {
 });
 module.exports = {
   createItem, // Export the createItem function
+  updateItem,
+  getItemId,
 };

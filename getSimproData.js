@@ -3,7 +3,7 @@ require("dotenv").config();
 const axios = require("axios");
 // otherFile.js
 
-const { createItem, updateItem } = require("./server.js"); // Import the createItem function from mondayAPI.js
+const { createItem, updateItem, getItemId } = require("./server.js"); // Import the createItem function from mondayAPI.js
 
 // Now you can use the createItem function here
 
@@ -119,24 +119,35 @@ const getSiteDetails = async (siteId) => {
     console.error("Error in sites:", error);
   }
 };
+
+const getCustomerData = (response) => {
+  const customerData = {
+    customerGroup: response.data.Profile.CustomerGroup?.Name?.trim() || "",
+    customerEmail: response.data.Email,
+    customerPhone: response.data.Phone.replace(/\D/g, ""),
+  };
+
+  // Return the object containing site data
+  return customerData;
+};
+
 const getCustomerDetails = async (customer_id) => {
   try {
-    const data = `customers/companies/${customer_id}`;
-    const response = await simproApiDetails(data);
-
-    // Save the site data into an object
-    const customerData = {
-      customerGroup: response.data.Profile.CustomerGroup.Name.trim(),
-      customerEmail: response.data.Email,
-      customerPhone: response.data.Phone.replace(/\D/g, ""),
-    };
-
-    // Return the object containing site data
-    return customerData;
+    let response;
+    let data = `customers/individuals/${customer_id}`;
+    response = await simproApiDetails(data);
+    return getCustomerData(response);
   } catch (error) {
-    console.error("Error in Customer:", error);
+    try {
+      data = `customers/companies/${customer_id}`;
+      response = await simproApiDetails(data);
+      return getCustomerData(response);
+    } catch (error) {
+      console.log("error:", error.message);
+    }
   }
 };
+
 const getTimelinesDetails = async (quote_id) => {
   try {
     const data = `quotes/${quote_id}/timelines/?columns=Type,Date`;
@@ -289,7 +300,7 @@ async function createQuoteFunction(Quote_id) {
       status15: quoteData.customerData.customerGroup,
       customer: quoteData.customerContact,
       numbers2: quoteData.customerData.customerPhone,
-      text4: quoteData.SiteData.siteAddress,
+      text4: quoteData.SiteData.siteAddress.replace(/\r\n/g, " "),
       text2: quoteData.siteContact,
       numeric: quoteData.SiteData.sitePhone,
       text: quoteData.SiteData.siteName,
@@ -342,7 +353,11 @@ async function updateQuoteFunction(Quote_id) {
     //getting
     const item_name = `${quote_id}`;
     const board_id = 4655960067;
-    const item_id = 4856453107;
+
+    const Itemid = await getItemId(board_id, "name", quote_id);
+    console.log("Itemid", Itemid);
+    const item_id = Itemid;
+    // const item_id = 4856453107;
     const simproStatusBoardId = 4542767288;
     const group_id = "topics";
     const board_name = "Quotes";
@@ -403,8 +418,16 @@ async function updateQuoteFunction(Quote_id) {
     };
 
     console.log(column_values);
-    let updateItemresponse = await updateItem(board_id, item_id, column_values);
-    console.log("updateItemresponse", updateItemresponse);
+    if (item_id) {
+      let updateItemresponse = await updateItem(
+        board_id,
+        item_id,
+        column_values
+      );
+      console.log("updateItemresponse", updateItemresponse);
+    } else {
+      console.log("item_id is null, updateItem will not be called.");
+    }
   } catch (error) {
     console.log(error.message);
   }

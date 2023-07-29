@@ -40,9 +40,9 @@ router.post("/simpro-update-quote", async (req, res) => {
   res.send("Webhook updated successfully received.");
 });
 router.post("/monday-update-webhook", async (req, res) => {
-  // console.log(req.body);
+  console.log(req.body);
 
-  res.status(200).send(" Monday Webhook updated successfully received.");
+  res.status(200).send(req.body);
 });
 // Mount the router middleware
 app.use(router);

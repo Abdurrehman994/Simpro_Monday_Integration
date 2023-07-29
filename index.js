@@ -40,7 +40,7 @@ router.post("/simpro-update-quote", async (req, res) => {
   res.send("Webhook updated successfully received.");
 });
 router.post("/monday-update-webhook", async (req, res) => {
-  console.log(req.body);
+  console.log(JSON.stringify(req.body, 0, 2));
 
   res.status(200).send(req.body);
 });

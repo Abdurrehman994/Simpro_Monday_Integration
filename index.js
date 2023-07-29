@@ -1,13 +1,12 @@
 const express = require("express");
-const {
-  createQuoteFunction,
-  updateQuoteFunction,
-} = require("./getSimproData.js"); // Import the createItem function from mondayAPI.js
+const { createQuoteFunction } = require("./createQouteinMonday.js");
+const { updateQuoteFunction } = require("./updateQouteinMonday.js");
+const testingRoutes = require("./testingRoutes.js");
 
 // Create an Express app and listen for incoming requests on port 3000
 const app = express();
 const router = express.Router();
-const port = 5000;
+const port = 3000;
 
 // Use middleware to parse incoming requests with JSON and URL-encoded payloads
 app.use(express.json());
@@ -26,7 +25,7 @@ router.get("/", (req, res) => {
 
 // Handle POST requests to specific URLs i.e. webhook endpoints
 router.post("/simpro-create-quote", async (req, res) => {
-  // console.log(req.body);
+  console.log(req.body);
   const quote_id = req.body.reference.quoteID;
   console.log("quote_id", quote_id);
   await createQuoteFunction(quote_id);
@@ -40,9 +39,14 @@ router.post("/simpro-update-quote", async (req, res) => {
   await updateQuoteFunction(quote_id);
   res.send("Webhook updated successfully received.");
 });
+router.post("/monday-update-webhook", async (req, res) => {
+  console.log(req.body);
 
+  res.send(" Monday Webhook updated successfully received.");
+});
 // Mount the router middleware
 app.use(router);
+app.use(testingRoutes);
 
 // Start the server and listen for incoming connections
 app.listen(port, () => {

@@ -1,0 +1,175 @@
+const { getQuotes } = require("./getSimproData.js"); // Import the createItem function from mondayAPI.js
+const { getItemId, updateItem } = require("./server.js");
+
+const MONDAY_API_KEY = process.env.MONDAY_API_KEY;
+const executeAPI = async (query) => {
+  try {
+    let r = await fetch("https://api.monday.com/v2", {
+      method: "post",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: MONDAY_API_KEY,
+      },
+      body: JSON.stringify({
+        query: query,
+      }),
+    });
+    r = await r.json();
+    return { success: true, response: r };
+  } catch (error) {
+    return { success: false, response: error.message };
+  }
+  //   return { success: false, response: "an error occured" };
+};
+
+const getSalesPersonId = async (salesPersonName) => {
+  let SalespersonId;
+  const query = `query {
+        teams {
+          users(name:"${salesPersonName}") {
+            name
+            id
+          }
+        }
+    }
+                  `;
+  const response = await executeAPI(query);
+  response.response.data?.teams?.some((team) => {
+    const user = team.users.find((user) => user.name === salesPersonName);
+    if (user) {
+      SalespersonId = user.id;
+      return true; // Stop looping once the user is found
+    }
+  });
+  return SalespersonId;
+};
+
+const getProjectManagerId = async (projectManagerName) => {
+  let projectManagerId;
+  const query = `query {
+        teams {
+          users(name:"${projectManagerName}") {
+            name
+            id
+          }
+        }
+    }
+                  `;
+  const response = await executeAPI(query);
+  response.response.data?.teams?.some((team) => {
+    const user = team.users.find((user) => user.name === projectManagerName);
+    if (user) {
+      projectManagerId = user.id;
+      return true; // Stop looping once the user is found
+    }
+  });
+  return projectManagerId;
+};
+const getSimproStatusId = async (board_id, column_id, column_value) => {
+  let SimproStatusId;
+  const query = `query {
+            items_by_column_values (board_id: ${board_id}, column_id: "${column_id}", column_value: "${column_value}") {
+                id
+                name
+            }
+    }
+                  `;
+  const response = await executeAPI(query);
+  SimproStatusId = response.response.data.items_by_column_values[0].id;
+  return SimproStatusId;
+};
+
+async function updateQuoteFunction(Quote_id) {
+  try {
+    const quote_id = Quote_id;
+    const quoteData = await getQuotes(quote_id);
+    // Now you can use the quoteData object here or perform further operations with it
+    console.log("Complete Quote Data:", quoteData);
+    //getting
+    const item_name = `${quote_id}`;
+    const board_id = 4655960067;
+
+    const Itemid = await getItemId(board_id, "name", quote_id);
+    console.log("Itemid", Itemid);
+    const item_id = Itemid;
+    // const item_id = 4856453107;
+    const simproStatusBoardId = 4542767288;
+    const group_id = "topics";
+    const board_name = "Quotes";
+
+    var SalespersonId = null;
+    if (quoteData.Salesperson) {
+      SalespersonId = await getSalesPersonId(quoteData.Salesperson);
+      SalespersonId = SalespersonId?.toString() ?? null;
+      console.log("SalespersonIdnew", SalespersonId);
+    }
+    var ProjectManagerId = null;
+    if (quoteData.ProjectManager) {
+      ProjectManagerId = await getProjectManagerId(quoteData.ProjectManager);
+      ProjectManagerId = ProjectManagerId?.toString() ?? null;
+      console.log("ProjectManagerIdnew", ProjectManagerId);
+    }
+    const itemId = await getSimproStatusId(
+      simproStatusBoardId,
+      "name",
+      quoteData.Status
+    );
+
+    const column_values = {
+      text8: quoteData.Name,
+      status0: quoteData.Stage,
+      status15: quoteData.customerData.customerGroup,
+      customer: quoteData.customerContact,
+      numbers2: quoteData.customerData.customerPhone,
+      text4: quoteData.SiteData.siteAddress,
+      text2: quoteData.siteContact,
+      numeric: quoteData.SiteData.sitePhone,
+      text: quoteData.SiteData.siteName,
+      date6: quoteData.CreatedDate,
+      date7: quoteData.ApprovedDate,
+      date2: quoteData.DueDate,
+      date8: quoteData.ScheduleDatesData.earliestDate,
+      date77: quoteData.ScheduleDatesData.latestDate,
+      email: quoteData.customerData.customerEmail
+        ? quoteData.customerData.customerEmail + " " + quoteData.customerContact
+        : "",
+      people: ProjectManagerId,
+      multiple_person: SalespersonId,
+      connect_boards3: {
+        item_ids: [parseInt(itemId)],
+      },
+      numbers5: quoteData.SellPrice,
+      email3: quoteData.SiteData.siteContactEmail
+        ? quoteData.SiteData.siteContactEmail + " " + quoteData.siteContact
+        : "",
+      dup__of_sell_price: quoteData.EstCostPrice,
+      numbers3: quoteData.EstGrossMargin,
+      numeric6: quoteData.EstGrossProfit,
+      numeric8: quoteData.EstNetMargin,
+      numeric2: quoteData.EstNetProfit,
+      numbers31: quoteData.EstHours,
+      text0: quoteData.OrderNo,
+      dropdown5: quoteData.Tags.length > 0 ? quoteData.Tags : null,
+    };
+
+    console.log(column_values);
+    console.log("itemid", item_id);
+    if (item_id) {
+      let updateItemresponse = await updateItem(
+        board_id,
+        item_id,
+        column_values
+      );
+      console.log("updateItemresponse", updateItemresponse);
+    } else {
+      console.log("item_id is null, updateItem will not be called.");
+    }
+  } catch (error) {
+    console.log(error.message);
+  }
+}
+
+// Call the async function
+module.exports = {
+  updateQuoteFunction,
+};

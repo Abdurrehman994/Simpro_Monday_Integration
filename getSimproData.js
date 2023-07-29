@@ -7,9 +7,9 @@ const { createItem, updateItem, getItemId } = require("./server.js"); // Import 
 
 // Now you can use the createItem function here
 
-const apiKey = process.env.SIMPRO_API_KEY;
+const SIMPRO_API_KEY = process.env.SIMPRO_API_KEY;
 const apiUrl = "https://lpg.simprosuite.com/api";
-const API_KEY = process.env.MONDAY_API_KEY;
+const MONDAY_API_KEY = process.env.MONDAY_API_KEY;
 
 const executeAPI = async (query) => {
   try {
@@ -17,7 +17,7 @@ const executeAPI = async (query) => {
       method: "post",
       headers: {
         "Content-Type": "application/json",
-        Authorization: API_KEY,
+        Authorization: MONDAY_API_KEY,
       },
       body: JSON.stringify({
         query: query,
@@ -34,7 +34,7 @@ const executeAPI = async (query) => {
 const simproApiDetails = async (data) => {
   const response = await axios.get(`${apiUrl}/v1.0/companies/0/${data}`, {
     headers: {
-      Authorization: `Bearer ${apiKey}`,
+      Authorization: `Bearer ${SIMPRO_API_KEY}`,
       "Content-Type": "application/json",
     },
   });
@@ -108,7 +108,7 @@ const getSiteDetails = async (siteId) => {
     // Save the site data into an object
     const siteData = {
       siteName: response.data.Name,
-      siteAddress: response.data.Address.Address,
+      siteAddress: response.data.Address.Address.replace(/\r\n/g, " "),
       siteContactEmail: response.data.PrimaryContact.Email,
       sitePhone: isNaN(numericValue) ? null : numericValue,
     };
@@ -263,86 +263,86 @@ const getQuotes = async (quote_id) => {
 
 // Call the function to get quotes
 // Call the getQuotes function using .then() method
-async function createQuoteFunction(Quote_id) {
-  try {
-    const quote_id = Quote_id;
-    const quoteData = await getQuotes(quote_id);
-    // Now you can use the quoteData object here or perform further operations with it
-    console.log("Complete Quote Data:", quoteData);
-    //getting
-    const item_name = `${quote_id}`;
-    const board_id = 4655960067;
-    const simproStatusBoardId = 4542767288;
-    const group_id = "topics";
-    const board_name = "Quotes";
+// async function createQuoteFunction(Quote_id) {
+//   try {
+//     const quote_id = Quote_id;
+//     const quoteData = await getQuotes(quote_id);
+//     // Now you can use the quoteData object here or perform further operations with it
+//     console.log("Complete Quote Data:", quoteData);
+//     //getting
+//     const item_name = `${quote_id}`;
+//     const board_id = 4655960067;
+//     const simproStatusBoardId = 4542767288;
+//     const group_id = "topics";
+//     const board_name = "Quotes";
 
-    var SalespersonId = null;
-    if (quoteData.Salesperson) {
-      SalespersonId = await getSalesPersonId(quoteData.Salesperson);
-      SalespersonId = SalespersonId?.toString() ?? null;
-      console.log("SalespersonIdnew", SalespersonId);
-    }
-    var ProjectManagerId = null;
-    if (quoteData.ProjectManager) {
-      ProjectManagerId = await getProjectManagerId(quoteData.ProjectManager);
-      ProjectManagerId = ProjectManagerId?.toString() ?? null;
-      console.log("ProjectManagerIdnew", ProjectManagerId);
-    }
-    const itemId = await getSimproStatusId(
-      simproStatusBoardId,
-      "name",
-      quoteData.Status
-    );
+//     var SalespersonId = null;
+//     if (quoteData.Salesperson) {
+//       SalespersonId = await getSalesPersonId(quoteData.Salesperson);
+//       SalespersonId = SalespersonId?.toString() ?? null;
+//       console.log("SalespersonIdnew", SalespersonId);
+//     }
+//     var ProjectManagerId = null;
+//     if (quoteData.ProjectManager) {
+//       ProjectManagerId = await getProjectManagerId(quoteData.ProjectManager);
+//       ProjectManagerId = ProjectManagerId?.toString() ?? null;
+//       console.log("ProjectManagerIdnew", ProjectManagerId);
+//     }
+//     const itemId = await getSimproStatusId(
+//       simproStatusBoardId,
+//       "name",
+//       quoteData.Status
+//     );
 
-    const column_values = {
-      text8: quoteData.Name,
-      status0: quoteData.Stage,
-      status15: quoteData.customerData.customerGroup,
-      customer: quoteData.customerContact,
-      numbers2: quoteData.customerData.customerPhone,
-      text4: quoteData.SiteData.siteAddress.replace(/\r\n/g, " "),
-      text2: quoteData.siteContact,
-      numeric: quoteData.SiteData.sitePhone,
-      text: quoteData.SiteData.siteName,
-      date6: quoteData.CreatedDate,
-      date7: quoteData.ApprovedDate,
-      date2: quoteData.DueDate,
-      date8: quoteData.ScheduleDatesData.earliestDate,
-      date77: quoteData.ScheduleDatesData.latestDate,
-      email: quoteData.customerData.customerEmail
-        ? quoteData.customerData.customerEmail + " " + quoteData.customerContact
-        : "",
-      people: ProjectManagerId,
-      multiple_person: SalespersonId,
-      connect_boards3: {
-        item_ids: [parseInt(itemId)],
-      },
-      numbers5: quoteData.SellPrice,
-      email3: quoteData.SiteData.siteContactEmail
-        ? quoteData.SiteData.siteContactEmail + " " + quoteData.siteContact
-        : "",
-      dup__of_sell_price: quoteData.EstCostPrice,
-      numbers3: quoteData.EstGrossMargin,
-      numeric6: quoteData.EstGrossProfit,
-      numeric8: quoteData.EstNetMargin,
-      numeric2: quoteData.EstNetProfit,
-      numbers31: quoteData.EstHours,
-      text0: quoteData.OrderNo,
-      dropdown5: quoteData.Tags.length > 0 ? quoteData.Tags : null,
-    };
+//     const column_values = {
+//       text8: quoteData.Name,
+//       status0: quoteData.Stage,
+//       status15: quoteData.customerData.customerGroup,
+//       customer: quoteData.customerContact,
+//       numbers2: quoteData.customerData.customerPhone,
+//       text4: quoteData.SiteData.siteAddress.replace(/\r\n/g, " "),
+//       text2: quoteData.siteContact,
+//       numeric: quoteData.SiteData.sitePhone,
+//       text: quoteData.SiteData.siteName,
+//       date6: quoteData.CreatedDate,
+//       date7: quoteData.ApprovedDate,
+//       date2: quoteData.DueDate,
+//       date8: quoteData.ScheduleDatesData.earliestDate,
+//       date77: quoteData.ScheduleDatesData.latestDate,
+//       email: quoteData.customerData.customerEmail
+//         ? quoteData.customerData.customerEmail + " " + quoteData.customerContact
+//         : "",
+//       people: ProjectManagerId,
+//       multiple_person: SalespersonId,
+//       connect_boards3: {
+//         item_ids: [parseInt(itemId)],
+//       },
+//       numbers5: quoteData.SellPrice,
+//       email3: quoteData.SiteData.siteContactEmail
+//         ? quoteData.SiteData.siteContactEmail + " " + quoteData.siteContact
+//         : "",
+//       dup__of_sell_price: quoteData.EstCostPrice,
+//       numbers3: quoteData.EstGrossMargin,
+//       numeric6: quoteData.EstGrossProfit,
+//       numeric8: quoteData.EstNetMargin,
+//       numeric2: quoteData.EstNetProfit,
+//       numbers31: quoteData.EstHours,
+//       text0: quoteData.OrderNo,
+//       dropdown5: quoteData.Tags.length > 0 ? quoteData.Tags : null,
+//     };
 
-    console.log(column_values);
-    let createItemresponse = await createItem(
-      board_id,
-      group_id,
-      item_name,
-      column_values
-    );
-    console.log("createItemresponse", createItemresponse);
-  } catch (error) {
-    console.log(error.message);
-  }
-}
+//     console.log(column_values);
+//     let createItemresponse = await createItem(
+//       board_id,
+//       group_id,
+//       item_name,
+//       column_values
+//     );
+//     console.log("createItemresponse", createItemresponse);
+//   } catch (error) {
+//     console.log(error.message);
+//   }
+// }
 
 async function updateQuoteFunction(Quote_id) {
   try {
@@ -435,7 +435,8 @@ async function updateQuoteFunction(Quote_id) {
 
 // Call the async function
 module.exports = {
-  createQuoteFunction, // Export the createItem function
-  updateQuoteFunction,
+  // createQuoteFunction, // Export the createItem function
+  // updateQuoteFunction,
+  getQuotes,
 };
 // quoteFunction();

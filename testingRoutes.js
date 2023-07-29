@@ -7,7 +7,7 @@ const {
   getBoardId,
   getItemId,
 } = require("./server.js");
-const { createSimproQoute } = require("./sendSimproData.js");
+const { updateSimproQoute } = require("./updateSimproQoute.js");
 
 const SIMPRO_API_KEY = process.env.SIMPRO_API_KEY;
 const MONDAY_API_KEY = process.env.MONDAY_API_KEY;
@@ -172,7 +172,7 @@ router.get("/send-data-to-simpro", async (req, res) => {
       Name: "updated Name",
       Status: 4542791737,
     };
-    response = await createSimproQoute(updatedQuoteData, quoteId);
+    response = await updateSimproQoute(updatedQuoteData, quoteId);
   } catch (error) {
     console.error("Error in creating qoute:", error.message);
     // res.status(500).json({ success: false, message: error.message });

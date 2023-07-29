@@ -1,11 +1,11 @@
 // import express from "express";
 // import axios from "axios";
-const express = require("express");
+// const express = require("express");
 // const axios = require("axios");
 require("dotenv").config();
 
-const app = express();
-app.use(express.json());
+// const app = express();
+// app.use(express.json());
 
 const SIMPRO_API_KEY = process.env.SIMPRO_API_KEY;
 const apiUrl = "https://lpg.simprosuite.com/api";

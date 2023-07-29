@@ -1,6 +1,6 @@
 const express = require("express");
-const { createQuoteFunction } = require("./createQouteinMonday.js");
-const { updateQuoteFunction } = require("./updateQouteinMonday.js");
+const { createQuoteFunction } = require("createQouteinMonday.js");
+const { updateQuoteFunction } = require("updateQouteinMonday.js");
 const testingRoutes = require("./testingRoutes.js");
 
 // Create an Express app and listen for incoming requests on port 3000

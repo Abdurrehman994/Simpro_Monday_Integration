@@ -7,7 +7,7 @@ const {
   getBoardId,
   getItemId,
 } = require("./server.js");
-const { updateSimproQoute } = require("./updateSimproQoute.js");
+const { sendUpdateQuoteFunction } = require("./sendUpdatesToMonday.js");
 
 const SIMPRO_API_KEY = process.env.SIMPRO_API_KEY;
 const MONDAY_API_KEY = process.env.MONDAY_API_KEY;
@@ -156,23 +156,11 @@ router.get("/get-Statusdata-from-monday", async (req, res) => {
   }
 });
 
-router.get("/send-data-to-simpro", async (req, res) => {
+router.get("/send-updates", async (req, res) => {
   try {
-    // let itemId = 4863217363;
-    // response = await getItemDetails(itemId);
-    // res.status(200).json(response);
-    // // console.log("item_details: ", response);
-    // const board_id = 4655960067;
-    // let status_name = "Quote : SV - Not Required";
-    // let statusId = await getItemId(board_id, "connect_boards3", status_name);
-    // console.log("Simpro status id:", statusId);
-    // Define the updated quote data
-    const quoteId = 13077;
-    const updatedQuoteData = {
-      Name: "updated Name",
-      Status: 4542791737,
-    };
-    response = await updateSimproQoute(updatedQuoteData, quoteId);
+    const quote_id = 13108;
+    const data = await sendUpdateQuoteFunction(quote_id);
+    // console.log("data", data);
   } catch (error) {
     console.error("Error in creating qoute:", error.message);
     // res.status(500).json({ success: false, message: error.message });

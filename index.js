@@ -1,6 +1,7 @@
 const express = require("express");
 const { createQuoteFunction } = require("./createQouteinMonday.js");
 const { updateQuoteFunction } = require("./updateQouteinMonday.js");
+const { updateSimproQoute } = require("./updateSimproQoute.js");
 const testingRoutes = require("./testingRoutes.js");
 
 // Create an Express app and listen for incoming requests on port 3000
@@ -40,7 +41,15 @@ router.post("/simpro-update-quote", async (req, res) => {
   res.send("Webhook updated successfully received.");
 });
 router.post("/monday-update-webhook", async (req, res) => {
-  console.log(JSON.stringify(req.body, 0, 2));
+  // console.log(JSON.stringify(req.body, 0, 2));
+  const pulseName = req.body.event.pulseName;
+  console.log("pulseName", pulseName);
+  const linkedPulseIds = req.body.event.value.linkedPulseIds;
+  if (linkedPulseIds) {
+    const statusId = linkedPulseIds[0].linkedPulseId;
+    // console.log("pulseId", statusId);
+    await updateSimproQoute(statusId, pulseName);
+  }
 
   res.status(200).send(req.body);
 });

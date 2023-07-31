@@ -31,6 +31,25 @@ const executeAPI = async (query) => {
   //   return { success: false, response: "an error occured" };
 };
 
+const createUpdate = async (item_id, messagesData) => {
+  async function executeGraphQLMutation(item, index) {
+    const query = `
+  mutation {
+    m${index}: create_update(item_id: ${item_id}, body: "${item}")  {
+      id
+    }
+  }
+      `;
+    return await executeAPI(query);
+  }
+  for (let i = 0; i < messagesData.length; i++) {
+    const item = messagesData[i];
+    const response = await executeGraphQLMutation(item, i + 1);
+
+    console.log(`Mutation ${i + 1} executed. Response:`, response);
+  }
+};
+
 const createItem = async (board_id, group_id, item_name, column_values) => {
   const str = JSON.stringify(column_values).replaceAll('"', '\\"');
   const query = `
@@ -124,6 +143,19 @@ const getColumnType = async (board_id, column_name) => {
   });
   return column_type;
 };
+const getStatusName = async (status_id) => {
+  const query = `query {
+      items (ids: [${status_id}]) {
+        id
+        name
+      }
+    }
+                `;
+  const response = await executeAPI(query);
+  const statusName = response.response.data.items[0].name;
+  console.log("statusName", statusName);
+  return statusName;
+};
 const getItemId = async (board_id, column_id, column_value) => {
   let item_id;
   const query = `query {
@@ -185,4 +217,6 @@ module.exports = {
   getColumnId,
   getColumnType,
   getBoardId,
+  getStatusName,
+  createUpdate,
 };

@@ -1,7 +1,4 @@
-// import express from "express";
-// import axios from "axios";
-// const express = require("express");
-// const axios = require("axios");
+const { getStatusName } = require("./server.js");
 require("dotenv").config();
 
 // const app = express();
@@ -11,78 +8,78 @@ const SIMPRO_API_KEY = process.env.SIMPRO_API_KEY;
 const apiUrl = "https://lpg.simprosuite.com/api";
 const MONDAY_API_KEY = process.env.MONDAY_API_KEY;
 
-const executeSimproAPI = async (updatedQuoteData, quoteId) => {
+const executeSimproAPI = async () => {
   try {
     let r = await fetch(
-      `https://lpg.simprosuite.com/api/v1.0/companies/0/quotes${quoteId}`,
+      `https://lpg.simprosuite.com/api/v1.0/companies/0/setup/statusCodes/projects/?pageSize=250`,
       {
-        method: "put",
+        method: "get",
         headers: {
           "Content-Type": "application/json",
-          Authorization: SIMPRO_API_KEY,
+          Authorization: `Bearer ${SIMPRO_API_KEY}`,
         },
-        body: JSON.stringify(updatedQuoteData),
       }
     );
+
     r = await r.json();
+    // console.log("simpro response", r);
+
     return { success: true, response: r };
   } catch (error) {
-    return { success: false, response: err.message };
+    console.log(error.message);
+    return { success: false, response: error.message };
   }
   //   return { success: false, response: "an error occured" };
 };
-const executeAPI = async (query) => {
+
+const updateQouteAPI = async (quote_id, simproProjectStatusID) => {
+  console.log("prams", quote_id, simproProjectStatusID);
   try {
-    let r = await fetch("https://api.monday.com/v2", {
-      method: "post",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: MONDAY_API_KEY,
-      },
-      body: JSON.stringify({
-        query: query,
-      }),
-    });
-    r = await r.json();
-    return { success: true, response: r };
+    let r = await fetch(
+      `https://lpg.simprosuite.com/api/v1.0/companies/0/quotes/${quote_id}`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${SIMPRO_API_KEY}`,
+        },
+        body: JSON.stringify({
+          Status: simproProjectStatusID,
+        }),
+      }
+    );
+
+    console.log("updateQouteAPI", r.status);
+    if (r.status == 204) {
+      console.log("updated successfully in quote_id", quote_id);
+      return { success: true, response: r };
+    } else {
+      r = await r.json();
+      console.log("updateQouteAPI", r);
+
+      return { success: false, response: r };
+    }
   } catch (error) {
-    return { success: false, response: err.message };
+    console.log(error.message);
+    return { success: false, response: error.message };
   }
   //   return { success: false, response: "an error occured" };
 };
 
-const getItemDetails = async (item_id) => {
-  const query = `query {
-      items (ids: [${item_id}]) {
-        name
-        column_values { 
-          id
-          value
-        }
-      }
-    }
-                `;
-  const response = await executeAPI(query);
-  const itemResponse = response.response.data.items[0];
-  return itemResponse;
-};
+const updateSimproQoute = async (stausId, quoteId) => {
+  const statusName = await getStatusName(stausId);
+  console.log("statusName", statusName);
+  const statusData = await executeSimproAPI();
+  console.log("statusData", statusData);
 
-const updateSimproQoute = async (updatedQuoteData, quoteId) => {
-  return await executeSimproAPI(updatedQuoteData, quoteId);
-};
-const getItemId = async (board_id, column_id, column_value) => {
-  let item_id;
-  const query = `query {
-        items_by_column_values (board_id: ${board_id}, column_id: "${column_id}", column_value: "${column_value}") {
-            id
-            name
-        }
-}
-              `;
-  const response = await executeAPI(query);
-  console.log("response.response.data", query);
-  item_id = response.response.data.items_by_column_values[0].id;
-  return item_id;
+  const foundStatus = statusData.response.find(
+    (status) => status.Name === statusName
+  );
+  const simproProjectStatusID = foundStatus ? foundStatus.ID : null;
+  console.log("ID", simproProjectStatusID);
+  const res = await updateQouteAPI(quoteId, simproProjectStatusID);
+  // console.log("res", res);
+  //   return await executeSimproAPI(updatedQuoteData, quoteId);
 };
 
 module.exports = { updateSimproQoute };

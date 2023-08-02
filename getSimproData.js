@@ -45,16 +45,17 @@ const getSiteDetails = async (siteId) => {
   try {
     const data = `sites/${siteId}`;
     const response = await simproApiDetails(data);
-    const numericValue = parseInt(
-      response.data.PrimaryContact.CellPhone.replace(/\D/g, ""),
-      10
-    );
+    // const numericValue = parseInt(
+    //   response.data.PrimaryContact.CellPhone.replace(/\D/g, ""),
+    //   10
+    // );
     // Save the site data into an object
     const siteData = {
       siteName: response.data.Name,
       siteAddress: response.data.Address.Address.replace(/\r\n/g, " "),
       siteContactEmail: response.data.PrimaryContact.Email,
-      sitePhone: isNaN(numericValue) ? null : numericValue,
+      // sitePhone: isNaN(numericValue) ? null : numericValue,
+      sitePhone: response.data.PrimaryContact.CellPhone.replace(/\D/g, ""),
     };
 
     // Return the object containing site data
@@ -119,8 +120,8 @@ const getTimelinesDetails = async (quote_id) => {
       earliestDate,
       latestDate,
     };
-    console.log("dates data: ", scheduleDates);
-    console.log("dates", scheduleDatesData);
+    // console.log("dates data: ", scheduleDates);
+    // console.log("dates", scheduleDatesData);
 
     // Return the object containing scheduleDates and scheduleDateRange
     return scheduleDatesData;
@@ -129,7 +130,7 @@ const getTimelinesDetails = async (quote_id) => {
   }
 };
 
-// Example: Retrieving quotes
+// Example: Retrieving quote for a specific qoute_id
 const getQuotes = async (quote_id) => {
   try {
     const data = `quotes/${quote_id}`;
@@ -175,7 +176,6 @@ const getQuotes = async (quote_id) => {
     const quoteData = {
       Name: response.data.Name,
       Stage: response.data.Stage,
-      Status: response.data.Status.Name,
       SiteData: SiteDetailsData,
       siteContact: siteContact,
       ScheduleDatesData: TimelineDetailsData,
@@ -198,6 +198,10 @@ const getQuotes = async (quote_id) => {
       EstHours: response.data.Totals.ResourcesCost.LaborHours.Estimate,
       OrderNo: response.data.OrderNo,
     };
+
+    if (response.data.Status.Name) {
+      quoteData.Status = response.data.Status.Name.trimEnd();
+    }
 
     return quoteData;
   } catch (error) {
@@ -235,10 +239,26 @@ const getQuoteTimelines = async (quote_id) => {
   }
 };
 
+//getting all qoutes
+const getAllQuotes = async () => {
+  try {
+    const data = `quotes/?pageSize=250&page=2`;
+    let response = await simproApiDetails(data);
+
+    // console.log("response", response.data);
+    const qoutesIDs = response.data.map((object) => object.ID);
+    // console.log("idArray", qoutesIDs);
+    return qoutesIDs;
+  } catch (error) {
+    console.error("Error:", error.message);
+  }
+};
+
 // Call the async function
 module.exports = {
   // createQuoteFunction,
   getQuoteTimelines,
   getQuotes,
+  getAllQuotes,
 };
 // quoteFunction();

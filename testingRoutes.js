@@ -1,12 +1,6 @@
 const express = require("express");
 var router = express.Router();
-const {
-  getColumnId,
-  getColumnType,
-  updateItem,
-  getBoardId,
-  getItemId,
-} = require("./server.js");
+const { sendAllQuoteFunction } = require("./sendAllQuotestoMonday.js");
 const { sendUpdateQuoteFunction } = require("./sendUpdatesToMonday.js");
 
 const SIMPRO_API_KEY = process.env.SIMPRO_API_KEY;
@@ -160,6 +154,16 @@ router.get("/send-updates", async (req, res) => {
   try {
     const quote_id = 13108;
     const data = await sendUpdateQuoteFunction(quote_id);
+    // console.log("data", data);
+  } catch (error) {
+    console.error("Error in creating qoute:", error.message);
+    // res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.get("/get-all-quotes", async (req, res) => {
+  try {
+    const data = await sendAllQuoteFunction();
     // console.log("data", data);
   } catch (error) {
     console.error("Error in creating qoute:", error.message);

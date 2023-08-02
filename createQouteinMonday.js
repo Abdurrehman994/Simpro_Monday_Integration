@@ -41,7 +41,7 @@ const getSalesPersonId = async (salesPersonName) => {
       return true; // Stop looping once the user is found
     }
   });
-  console.log("SalespersonId", response.response.data);
+  // console.log("SalespersonId", response.response.data);
   return SalespersonId;
 };
 
@@ -76,6 +76,7 @@ const getSimproStatusId = async (board_id, column_id, column_value) => {
   }
                 `;
   const response = await executeAPI(query);
+  // console.log("simpro response", query);
   SimproStatusId = response.response.data.items_by_column_values[0].id;
   return SimproStatusId;
 };
@@ -84,7 +85,7 @@ async function createQuoteFunction(Quote_id) {
     const quote_id = Quote_id;
     const quoteData = await getQuotes(quote_id);
     // Now you can use the quoteData object here or perform further operations with it
-    console.log("Complete Quote Data:", quoteData);
+    // console.log("Complete Quote Data:", quoteData);
     //getting
     const item_name = `${quote_id}`;
     const board_id = 4655960067;
@@ -96,27 +97,32 @@ async function createQuoteFunction(Quote_id) {
     if (quoteData.Salesperson) {
       SalespersonId = await getSalesPersonId(quoteData.Salesperson);
       SalespersonId = SalespersonId?.toString() ?? null;
-      console.log("Salesperson", quoteData.Salesperson);
-      console.log("SalespersonIdnew", SalespersonId);
+      // console.log("Salesperson", quoteData.Salesperson);
+      // console.log("SalespersonIdnew", SalespersonId);
     }
     var ProjectManagerId = null;
     if (quoteData.ProjectManager) {
       ProjectManagerId = await getProjectManagerId(quoteData.ProjectManager);
       ProjectManagerId = ProjectManagerId?.toString() ?? null;
-      console.log("ProjectManagerIdnew", ProjectManagerId);
+      // console.log("ProjectManagerIdnew", ProjectManagerId);
     }
-    const itemId = await getSimproStatusId(
+    const simproStatusId = await getSimproStatusId(
       simproStatusBoardId,
       "name",
       quoteData.Status
     );
+    // console.log("simproStatusId", simproStatusId);
+    if (quoteData.Stage === "InProgress") {
+      // Update the quoteData.Stage to "In-Progress"
+      quoteData.Stage = "In-Progess";
+    }
 
     const column_values = {
       text8: quoteData.Name,
       status0: quoteData.Stage,
       status15: quoteData.customerData.customerGroup,
       customer: quoteData.customerContact,
-      numbers2: quoteData.customerData.customerPhone,
+      customer_phone: quoteData.customerData.customerPhone,
       text4: quoteData.SiteData.siteAddress.replace(/\r\n/g, " "),
       text2: quoteData.siteContact,
       numeric: quoteData.SiteData.sitePhone,
@@ -127,16 +133,20 @@ async function createQuoteFunction(Quote_id) {
       date8: quoteData.ScheduleDatesData.earliestDate,
       date77: quoteData.ScheduleDatesData.latestDate,
       email: quoteData.customerData.customerEmail
-        ? quoteData.customerData.customerEmail + " " + quoteData.customerContact
+        ? quoteData.customerData.customerEmail +
+          " " +
+          quoteData.customerData.customerEmail
         : "",
       people: ProjectManagerId,
       multiple_person: SalespersonId,
       connect_boards3: {
-        item_ids: [parseInt(itemId)],
+        item_ids: [parseInt(simproStatusId)],
       },
       numbers5: quoteData.SellPrice,
       email3: quoteData.SiteData.siteContactEmail
-        ? quoteData.SiteData.siteContactEmail + " " + quoteData.siteContact
+        ? quoteData.SiteData.siteContactEmail +
+          " " +
+          quoteData.SiteData.siteContactEmail
         : "",
       dup__of_sell_price: quoteData.EstCostPrice,
       numbers3: quoteData.EstGrossMargin,
@@ -148,14 +158,15 @@ async function createQuoteFunction(Quote_id) {
       dropdown5: quoteData.Tags.length > 0 ? quoteData.Tags : null,
     };
 
-    console.log(column_values);
+    // console.log(column_values);
     let createItemresponse = await createItem(
       board_id,
       group_id,
       item_name,
       column_values
     );
-    console.log("createItemresponse", createItemresponse);
+    // console.log("createItemresponse", createItemresponse);
+    return createItemresponse;
   } catch (error) {
     console.log(error.message);
   }

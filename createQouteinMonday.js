@@ -85,7 +85,7 @@ async function createQuoteFunction(Quote_id) {
     const quote_id = Quote_id;
     const quoteData = await getQuotes(quote_id);
     // Now you can use the quoteData object here or perform further operations with it
-    // console.log("Complete Quote Data:", quoteData);
+    console.log("Complete Quote Data:", quoteData);
     //getting
     const item_name = `${quote_id}`;
     const board_id = 4655960067;

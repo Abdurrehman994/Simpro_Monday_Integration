@@ -61,7 +61,7 @@ const getSiteDetails = async (siteId) => {
     // Return the object containing site data
     return siteData;
   } catch (error) {
-    console.error("Error in sites:", error);
+    console.error("Error in sites:", error.message);
   }
 };
 
@@ -126,7 +126,7 @@ const getTimelinesDetails = async (quote_id) => {
     // Return the object containing scheduleDates and scheduleDateRange
     return scheduleDatesData;
   } catch (error) {
-    console.error("Error in sites:", error);
+    console.error("Error in sites:", error.message);
   }
 };
 
@@ -205,7 +205,7 @@ const getQuotes = async (quote_id) => {
 
     return quoteData;
   } catch (error) {
-    console.error("Error:", error);
+    console.error("Error:", error.message);
   }
 };
 

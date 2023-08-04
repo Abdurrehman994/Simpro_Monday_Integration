@@ -26,7 +26,7 @@ const executeAPI = async (query) => {
     r = await r.json();
     return { success: true, response: r };
   } catch (error) {
-    return { success: false, response: err.message };
+    return { success: false, response: error.message };
   }
   //   return { success: false, response: "an error occured" };
 };

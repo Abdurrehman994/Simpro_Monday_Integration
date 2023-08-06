@@ -69,14 +69,15 @@ const getProjectManagerId = async (projectManagerName) => {
 const getSimproStatusId = async (board_id, column_id, column_value) => {
   let SimproStatusId;
   const query = `query {
-          items_by_column_values (board_id: ${board_id}, column_id: "${column_id}", column_value: "${column_value}") {
+          items_by_column_values(board_id: ${board_id}, column_id: "${column_id}", column_value: "${column_value}")
+           {
               id
               name
           }
   }
                 `;
   const response = await executeAPI(query);
-  // console.log("simpro response", query);
+  console.log("getSimproStatusId query:", query);
   SimproStatusId = response.response.data.items_by_column_values[0].id;
   return SimproStatusId;
 };
@@ -106,12 +107,15 @@ async function createQuoteFunction(Quote_id) {
       ProjectManagerId = ProjectManagerId?.toString() ?? null;
       // console.log("ProjectManagerIdnew", ProjectManagerId);
     }
+    console.log("getSimproStatusId input arguments :");
+    console.log("simproStatusBoardId", simproStatusBoardId);
+    console.log("quoteData.Status", quoteData.Status);
     const simproStatusId = await getSimproStatusId(
       simproStatusBoardId,
       "name",
       quoteData.Status
     );
-    // console.log("simproStatusId", simproStatusId);
+    console.log("simproStatusId", simproStatusId);
     if (quoteData.Stage === "InProgress") {
       // Update the quoteData.Stage to "In-Progress"
       quoteData.Stage = "In-Progess";
@@ -158,7 +162,10 @@ async function createQuoteFunction(Quote_id) {
       dropdown5: quoteData.Tags.length > 0 ? quoteData.Tags : null,
     };
 
-    // console.log(column_values);
+    console.log("createItem input arguments :");
+    console.log("board_id", board_id);
+    console.log("group_id", group_id);
+    console.log("item_name", item_name);
     let createItemresponse = await createItem(
       board_id,
       group_id,

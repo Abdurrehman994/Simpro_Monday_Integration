@@ -3,6 +3,7 @@ const { createQuoteFunction } = require("./createQouteinMonday.js");
 const { updateQuoteFunction } = require("./updateQouteinMonday.js");
 const { updateSimproQoute } = require("./updateSimproQoute.js");
 const testingRoutes = require("./testingRoutes.js");
+const pool = require("./db");
 
 // Create an Express app and listen for incoming requests on port 3000
 const app = express();
@@ -29,6 +30,10 @@ router.post("/simpro-create-quote", async (req, res) => {
   console.log(req.body);
   const quote_id = req.body.reference.quoteID;
   console.log("quote_id", quote_id);
+  const quotes = await pool.query(
+    "INSERT INTO quotedata (qouteid) VALUES ($1);",
+    [quote_id]
+  );
   await createQuoteFunction(quote_id);
   res.send("Webhook created successfully received.");
 });
@@ -47,12 +52,19 @@ router.post("/monday-update-webhook", async (req, res) => {
   const linkedPulseIds = req.body.event.value.linkedPulseIds;
   if (linkedPulseIds) {
     const statusId = linkedPulseIds[0].linkedPulseId;
-    // console.log("pulseId", statusId);
+    console.log("pulseId", statusId);
     await updateSimproQoute(statusId, pulseName);
   }
-
   res.status(200).send(req.body);
 });
+
+// router.get("/quotes", async (req, res) => {
+//   const quotes = await pool.query(
+//     "INSERT INTO quotedata (qouteid) VALUES ($1);",
+//     [newQuoteId]
+//   );
+//   res.send({ quotes });
+// });
 // Mount the router middleware
 app.use(router);
 app.use(testingRoutes);

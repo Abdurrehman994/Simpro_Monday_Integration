@@ -109,6 +109,10 @@ async function updateQuoteFunction(Quote_id) {
       ProjectManagerId = ProjectManagerId?.toString() ?? null;
       console.log("ProjectManagerIdnew", ProjectManagerId);
     }
+    console.log("getSimproStatusId input arguments :");
+    console.log("simproStatusBoardId", simproStatusBoardId);
+    console.log("quoteData.Status", quoteData.Status);
+
     const simproStatusId = await getSimproStatusId(
       simproStatusBoardId,
       "name",
@@ -161,7 +165,12 @@ async function updateQuoteFunction(Quote_id) {
     };
 
     // console.log(column_values);
-    console.log("itemid", item_id);
+    // console.log("itemid", item_id);
+    console.log("updateItem input arguments :");
+    console.log("board_id", board_id);
+    console.log("item_id", item_id);
+    console.log("item_id", item_id);
+
     if (item_id) {
       let updateItemresponse = await updateItem(
         board_id,

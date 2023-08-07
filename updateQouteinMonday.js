@@ -73,6 +73,10 @@ async function updateQuoteFunction(Quote_id) {
     const board_id = 4655960067;
 
     const Itemid = await getItemId(board_id, "name", quote_id);
+    if (!Itemid) {
+      console.log("Quote with id", quote_id, "does not exist in monday");
+      return;
+    }
     console.log("Itemid", Itemid);
     const item_id = Itemid;
     // const item_id = 4856453107;

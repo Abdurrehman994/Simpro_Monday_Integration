@@ -78,6 +78,7 @@ const getSimproStatusId = async (board_id, column_id, column_value) => {
                 `;
   const response = await executeAPI(query);
   console.log("getSimproStatusId query:", query);
+  console.log(JSON.stringify(response));
   SimproStatusId = response.response.data.items_by_column_values[0].id;
   return SimproStatusId;
 };
@@ -99,13 +100,13 @@ async function createQuoteFunction(Quote_id) {
       SalespersonId = await getSalesPersonId(quoteData.Salesperson);
       SalespersonId = SalespersonId?.toString() ?? null;
       // console.log("Salesperson", quoteData.Salesperson);
-      // console.log("SalespersonIdnew", SalespersonId);
+      console.log("SalespersonIdnew", SalespersonId);
     }
     var ProjectManagerId = null;
     if (quoteData.ProjectManager) {
       ProjectManagerId = await getProjectManagerId(quoteData.ProjectManager);
       ProjectManagerId = ProjectManagerId?.toString() ?? null;
-      // console.log("ProjectManagerIdnew", ProjectManagerId);
+      console.log("ProjectManagerIdnew", ProjectManagerId);
     }
     console.log("getSimproStatusId input arguments :");
     console.log("simproStatusBoardId", simproStatusBoardId);

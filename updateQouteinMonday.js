@@ -75,6 +75,7 @@ const getSimproStatusId = async (board_id, column_id, column_value) => {
     }
                   `;
   const response = await executeAPI(query);
+  console.log(JSON.stringify(response));
   SimproStatusId = response.response.data.items_by_column_values[0].id;
   return SimproStatusId;
 };

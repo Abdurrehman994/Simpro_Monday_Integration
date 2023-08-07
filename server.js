@@ -165,7 +165,9 @@ const getItemId = async (board_id, column_id, column_value) => {
         }
 }
               `;
+  console.log("getItemId query:", query);
   const response = await executeAPI(query);
+  console.log("getItemId response: ", JSON.stringify(response.response.data));
   item_id = response.response.data.items_by_column_values[0].id;
   return item_id;
 };

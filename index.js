@@ -30,10 +30,10 @@ router.post("/simpro-create-quote", async (req, res) => {
   console.log(req.body);
   const quote_id = req.body.reference.quoteID;
   console.log("quote_id", quote_id);
-  const quotes = await pool.query(
-    "INSERT INTO quotedata (qouteid) VALUES ($1);",
-    [quote_id]
-  );
+  // const quotes = await pool.query(
+  //   "INSERT INTO quotedata (qouteid) VALUES ($1);",
+  //   [quote_id]
+  // );
   await createQuoteFunction(quote_id);
   res.send("Webhook created successfully received.");
 });

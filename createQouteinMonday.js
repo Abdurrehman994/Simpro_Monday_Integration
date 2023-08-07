@@ -1,25 +1,45 @@
 const { getQuotes } = require("./getSimproData.js");
-const { createItem } = require("./server.js");
 const MONDAY_API_KEY = process.env.MONDAY_API_KEY;
+const axios = require("axios");
 
-const executeAPI = async (query) => {
+async function executeAPI(query) {
   try {
-    let r = await fetch("https://api.monday.com/v2", {
-      method: "post",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: MONDAY_API_KEY,
-      },
-      body: JSON.stringify({
+    const response = await axios.post(
+      "https://api.monday.com/v2",
+      {
         query: query,
-      }),
-    });
-    r = await r.json();
-    return { success: true, response: r };
+      },
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: MONDAY_API_KEY,
+        },
+      }
+    );
+
+    return { success: true, response: response.data };
   } catch (error) {
     return { success: false, response: error.message };
   }
   //   return { success: false, response: "an error occured" };
+}
+
+const createItem = async (board_id, group_id, item_name, column_values) => {
+  const str = JSON.stringify(column_values).replaceAll('"', '\\"');
+  const query = `
+    mutation {
+      create_item (
+        board_id: ${board_id},
+        group_id: "${group_id}",
+        item_name: "${item_name}",
+        create_labels_if_missing: true,
+        column_values: "${str}"
+      ) {
+        id
+      }
+    }
+      `;
+  return await executeAPI(query);
 };
 
 const getSalesPersonId = async (salesPersonName) => {
@@ -182,4 +202,5 @@ async function createQuoteFunction(Quote_id) {
 // Call the async function
 module.exports = {
   createQuoteFunction, // Export the createItem function
+  executeAPI,
 };

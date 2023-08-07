@@ -3,33 +3,12 @@ require("dotenv").config();
 const axios = require("axios");
 // otherFile.js
 const { JSDOM } = require("jsdom");
-const { createItem, updateItem, getItemId } = require("./server.js"); // Import the createItem function from mondayAPI.js
 
 // Now you can use the createItem function here
 
 const SIMPRO_API_KEY = process.env.SIMPRO_API_KEY;
 const apiUrl = "https://lpg.simprosuite.com/api";
 const MONDAY_API_KEY = process.env.MONDAY_API_KEY;
-
-const executeAPI = async (query) => {
-  try {
-    let r = await fetch("https://api.monday.com/v2", {
-      method: "post",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: MONDAY_API_KEY,
-      },
-      body: JSON.stringify({
-        query: query,
-      }),
-    });
-    r = await r.json();
-    return { success: true, response: r };
-  } catch (error) {
-    return { success: false, response: error.message };
-  }
-  //   return { success: false, response: "an error occured" };
-};
 
 const simproApiDetails = async (data) => {
   const response = await axios.get(`${apiUrl}/v1.0/companies/0/${data}`, {

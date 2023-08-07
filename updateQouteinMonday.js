@@ -1,26 +1,8 @@
 const { getQuotes } = require("./getSimproData.js"); // Import the createItem function from mondayAPI.js
 const { getItemId, updateItem } = require("./server.js");
+const { executeAPI } = require("./createQouteinMonday.js"); // Import the createItem function from mondayAPI.js
 
 const MONDAY_API_KEY = process.env.MONDAY_API_KEY;
-const executeAPI = async (query) => {
-  try {
-    let r = await fetch("https://api.monday.com/v2", {
-      method: "post",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: MONDAY_API_KEY,
-      },
-      body: JSON.stringify({
-        query: query,
-      }),
-    });
-    r = await r.json();
-    return { success: true, response: r };
-  } catch (error) {
-    return { success: false, response: error.message };
-  }
-  //   return { success: false, response: "an error occured" };
-};
 
 const getSalesPersonId = async (salesPersonName) => {
   let SalespersonId;

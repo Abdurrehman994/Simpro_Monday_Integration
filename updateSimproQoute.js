@@ -1,5 +1,6 @@
 const { getStatusName } = require("./server.js");
 require("dotenv").config();
+const axios = require("axios");
 
 // const app = express();
 // app.use(express.json());
@@ -10,10 +11,9 @@ const MONDAY_API_KEY = process.env.MONDAY_API_KEY;
 
 const executeSimproAPI = async () => {
   try {
-    let r = await fetch(
-      `https://lpg.simprosuite.com/api/v1.0/companies/0/setup/statusCodes/projects/?pageSize=250`,
+    const response = await axios.get(
+      "https://lpg.simprosuite.com/api/v1.0/companies/0/setup/statusCodes/projects/?pageSize=250",
       {
-        method: "get",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${SIMPRO_API_KEY}`,
@@ -21,10 +21,7 @@ const executeSimproAPI = async () => {
       }
     );
 
-    r = await r.json();
-    // console.log("simpro response", r);
-
-    return { success: true, response: r };
+    return { success: true, response: response.data };
   } catch (error) {
     console.log(error.message);
     return { success: false, response: error.message };
@@ -35,29 +32,27 @@ const executeSimproAPI = async () => {
 const updateQouteAPI = async (quote_id, simproProjectStatusID) => {
   console.log("prams", quote_id, simproProjectStatusID);
   try {
-    let r = await fetch(
+    const response = await axios.patch(
       `https://lpg.simprosuite.com/api/v1.0/companies/0/quotes/${quote_id}`,
       {
-        method: "PATCH",
+        Status: simproProjectStatusID,
+      },
+      {
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${SIMPRO_API_KEY}`,
         },
-        body: JSON.stringify({
-          Status: simproProjectStatusID,
-        }),
       }
     );
 
-    console.log("updateQouteAPI", r.status);
-    if (r.status == 204) {
-      console.log("updated successfully in quote_id", quote_id);
-      return { success: true, response: r };
-    } else {
-      r = await r.json();
-      console.log("updateQouteAPI", r);
+    console.log("updateQuoteAPI", response.status);
 
-      return { success: false, response: r };
+    if (response.status === 204) {
+      console.log("Updated successfully in quote_id", quote_id);
+      return { success: true, response: response.data };
+    } else {
+      console.log("updateQuoteAPI", response.data);
+      return { success: false, response: response.data };
     }
   } catch (error) {
     console.log(error.message);

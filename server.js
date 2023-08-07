@@ -3,6 +3,7 @@
 const express = require("express");
 // const axios = require("axios");
 require("dotenv").config();
+const { executeAPI } = require("./createQouteinMonday.js"); // Import the createItem function from mondayAPI.js
 
 const app = express();
 app.use(express.json());
@@ -10,26 +11,6 @@ app.use(express.json());
 const apiKey = process.env.SIMPRO_API_KEY;
 const apiUrl = "https://lpg.simprosuite.com/api";
 const MONDAY_API_KEY = process.env.MONDAY_API_KEY;
-
-const executeAPI = async (query) => {
-  try {
-    let r = await fetch("https://api.monday.com/v2", {
-      method: "post",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: MONDAY_API_KEY,
-      },
-      body: JSON.stringify({
-        query: query,
-      }),
-    });
-    r = await r.json();
-    return { success: true, response: r };
-  } catch (error) {
-    return { success: false, response: error.message };
-  }
-  //   return { success: false, response: "an error occured" };
-};
 
 const createUpdate = async (item_id, messagesData) => {
   async function executeGraphQLMutation(item, index) {
@@ -48,24 +29,6 @@ const createUpdate = async (item_id, messagesData) => {
 
     console.log(`Mutation ${i + 1} executed. Response:`, response);
   }
-};
-
-const createItem = async (board_id, group_id, item_name, column_values) => {
-  const str = JSON.stringify(column_values).replaceAll('"', '\\"');
-  const query = `
-    mutation {
-      create_item (
-        board_id: ${board_id},
-        group_id: "${group_id}",
-        item_name: "${item_name}",
-        create_labels_if_missing: true,
-        column_values: "${str}"
-      ) {
-        id
-      }
-    }
-      `;
-  return await executeAPI(query);
 };
 
 const updateItem = async (board_id, item_id, column_values) => {
@@ -213,7 +176,6 @@ const updateSingleValue = async (
 };
 
 module.exports = {
-  createItem, // Export the createItem function
   updateItem,
   getItemId,
   getColumnId,

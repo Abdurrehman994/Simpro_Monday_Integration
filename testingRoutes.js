@@ -2,6 +2,7 @@ const express = require("express");
 var router = express.Router();
 const { sendAllQuoteFunction } = require("./sendAllQuotestoMonday.js");
 const { sendUpdateQuoteFunction } = require("./sendUpdatesToMonday.js");
+const axios = require("axios");
 
 const SIMPRO_API_KEY = process.env.SIMPRO_API_KEY;
 const MONDAY_API_KEY = process.env.MONDAY_API_KEY;
@@ -119,30 +120,32 @@ router.get("/get-Statusdata-from-monday", async (req, res) => {
 
     // Create an item in monday.com using GraphQL
 
-    fetch("https://api.monday.com/v2", {
-      method: "post",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: MONDAY_API_KEY,
-      },
-      body: JSON.stringify({
-        query: query,
-      }),
-    })
-      .then((r) => r.json())
-      .then((r) => {
+    axios
+      .post(
+        "https://api.monday.com/v2",
+        {
+          query: query,
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: MONDAY_API_KEY,
+          },
+        }
+      )
+      .then((response) => response.data)
+      .then((data) => {
         res
           .status(200)
-          .json({ success: true, response: JSON.stringify(r, null, 2) });
+          .json({ success: true, response: JSON.stringify(data, null, 2) });
 
-        // console.log(JSON.stringify(r.data.boards));
-        r.data.boards.forEach((obj) => {
+        const statusIds = {};
+        data.data.boards.forEach((obj) => {
           obj.items.forEach((item) => {
             statusIds[item.name] = item.id;
           });
         });
         console.log(statusIds);
-        // console.log(JSON.stringify(r.data.boards, null, 2));
       });
   } catch (error) {
     console.error("Error fetching data:", error.message);

@@ -135,6 +135,7 @@ async function updateQuoteFunction(Quote_id) {
       connect_boards3: {
         item_ids: [parseInt(simproStatusId)],
       },
+      status17: quoteData.Status,
       numbers5: quoteData.SellPrice,
       email3: quoteData.SiteData.siteContactEmail
         ? quoteData.SiteData.siteContactEmail +

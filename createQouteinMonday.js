@@ -1,6 +1,7 @@
 const { getQuotes } = require("./getSimproData.js");
 const MONDAY_API_KEY = process.env.MONDAY_API_KEY;
 const axios = require("axios");
+const pool = require("./db");
 
 async function executeAPI(query) {
   try {
@@ -194,6 +195,9 @@ async function createQuoteFunction(Quote_id) {
       item_name,
       column_values
     );
+    const updateQuery =
+      "UPDATE quotedata SET success = true WHERE quoteid = $1;";
+    await pool.query(updateQuery, [quote_id]);
     // console.log("createItemresponse", createItemresponse);
     return createItemresponse;
   } catch (error) {

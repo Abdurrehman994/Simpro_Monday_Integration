@@ -1,8 +1,26 @@
 const { getQuotes } = require("./getSimproData.js"); // Import the createItem function from mondayAPI.js
-const { getItemId, updateItem } = require("./server.js");
+const { getItemId } = require("./server.js");
 const { executeAPI } = require("./createQouteinMonday.js"); // Import the createItem function from mondayAPI.js
+const pool = require("./db");
 
 const MONDAY_API_KEY = process.env.MONDAY_API_KEY;
+
+const updateItem = async (board_id, item_id, column_values) => {
+  const str = JSON.stringify(column_values).replaceAll('"', '\\"');
+  const query = `
+  mutation {
+    change_multiple_column_values(
+      item_id: ${item_id},
+      board_id: ${board_id},
+      column_values: "${str}"
+    ) {
+      id
+    }
+  }
+  
+      `;
+  return await executeAPI(query);
+};
 
 const getSalesPersonId = async (salesPersonName) => {
   let SalespersonId;
@@ -169,6 +187,9 @@ async function updateQuoteFunction(Quote_id) {
     } else {
       console.log("item_id is null, updateItem will not be called.");
     }
+    const updateQuery =
+      "UPDATE quotedata SET success = true WHERE quoteid = $1;";
+    await pool.query(updateQuery, [quote_id]);
   } catch (error) {
     console.log(error.message);
   }

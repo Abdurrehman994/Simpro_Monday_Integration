@@ -31,22 +31,6 @@ const createUpdate = async (item_id, messagesData) => {
   }
 };
 
-const updateItem = async (board_id, item_id, column_values) => {
-  const str = JSON.stringify(column_values).replaceAll('"', '\\"');
-  const query = `
-  mutation {
-    change_multiple_column_values(
-      item_id: ${item_id},
-      board_id: ${board_id},
-      column_values: "${str}"
-    ) {
-      id
-    }
-  }
-  
-      `;
-  return await executeAPI(query);
-};
 const getBoardId = async (board_name) => {
   let board_id;
   const query = `query {
@@ -181,7 +165,6 @@ const updateSingleValue = async (
 };
 
 module.exports = {
-  updateItem,
   getItemId,
   getColumnId,
   getColumnType,

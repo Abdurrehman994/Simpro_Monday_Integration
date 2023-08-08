@@ -183,13 +183,13 @@ async function updateQuoteFunction(Quote_id) {
         item_id,
         column_values
       );
+      const updateQuery =
+        "UPDATE quote_data SET success = true WHERE quote_id = $1;";
+      await pool.query(updateQuery, [quote_id]);
       console.log("updateItemresponse", updateItemresponse);
     } else {
       console.log("item_id is null, updateItem will not be called.");
     }
-    const updateQuery =
-      "UPDATE quotedata SET success = true WHERE quoteid = $1;";
-    await pool.query(updateQuery, [quote_id]);
   } catch (error) {
     console.log(error.message);
   }

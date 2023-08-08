@@ -196,7 +196,7 @@ async function createQuoteFunction(Quote_id) {
       column_values
     );
     const updateQuery =
-      "UPDATE quotedata SET success = true WHERE quoteid = $1;";
+      "UPDATE quote_data SET success = true WHERE quote_id = $1;";
     await pool.query(updateQuery, [quote_id]);
     // console.log("createItemresponse", createItemresponse);
     return createItemresponse;

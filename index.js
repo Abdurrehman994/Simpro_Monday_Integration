@@ -31,10 +31,10 @@ router.post("/simpro-create-quote", async (req, res) => {
   const quote_id = req.body.reference.quoteID;
   console.log("quote_id", quote_id);
   const insertQuery = `
-      INSERT INTO quotedata (quoteid, body)
-      VALUES ($1, $2::json);
+      INSERT INTO quote_data (quote_id, body, type)
+      VALUES ($1, $2::json, $3);
     `;
-  await pool.query(insertQuery, [quote_id, req.body]);
+  await pool.query(insertQuery, [quote_id, req.body, "created"]);
   await createQuoteFunction(quote_id);
   res.send("Webhook created successfully received.");
 });
@@ -43,6 +43,11 @@ router.post("/simpro-update-quote", async (req, res) => {
   console.log(req.body);
   const quote_id = req.body.reference.quoteID;
   console.log("quote_id", quote_id);
+  const insertQuery = `
+      INSERT INTO quote_data (quote_id, body, type)
+      VALUES ($1, $2::json, $3);
+    `;
+  await pool.query(insertQuery, [quote_id, req.body, "updated"]);
   await updateQuoteFunction(quote_id);
   res.send("Webhook updated successfully received.");
 });

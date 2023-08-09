@@ -222,8 +222,8 @@ const getQuoteTimelines = async (quote_id) => {
 const getAllQuotes = async () => {
   try {
     const data = `quotes/?pageSize=250&page=2`;
+    // const data = `quotes/?pageSize=250&page=1`;
     let response = await simproApiDetails(data);
-
     // console.log("response", response.data);
     const qoutesIDs = response.data.map((object) => object.ID);
     // console.log("idArray", qoutesIDs);

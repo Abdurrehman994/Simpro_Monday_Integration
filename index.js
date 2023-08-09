@@ -3,7 +3,7 @@ const { createQuoteFunction } = require("./createQouteinMonday.js");
 const { updateQuoteFunction } = require("./updateQouteinMonday.js");
 const { updateSimproQoute } = require("./updateSimproQoute.js");
 const testingRoutes = require("./testingRoutes.js");
-const pool = require("./db");
+//const pool = require("./db");
 
 // Create an Express app and listen for incoming requests on port 3000
 const app = express();
@@ -30,11 +30,11 @@ router.post("/simpro-create-quote", async (req, res) => {
   console.log(req.body);
   const quote_id = req.body.reference.quoteID;
   console.log("quote_id", quote_id);
-  const insertQuery = `
-      INSERT INTO quote_data (quote_id, body, type)
-      VALUES ($1, $2::json, $3);
-    `;
-  await pool.query(insertQuery, [quote_id, req.body, "created"]);
+  // const insertQuery = `
+  //     INSERT INTO quote_data (quote_id, body, type)
+  //     VALUES ($1, $2::json, $3);
+  //   `;
+  // await pool.query(insertQuery, [quote_id, req.body, "created"]);
   await createQuoteFunction(quote_id);
   res.send("Webhook created successfully received.");
 });
@@ -43,11 +43,11 @@ router.post("/simpro-update-quote", async (req, res) => {
   console.log(req.body);
   const quote_id = req.body.reference.quoteID;
   console.log("quote_id", quote_id);
-  const insertQuery = `
-      INSERT INTO quote_data (quote_id, body, type)
-      VALUES ($1, $2::json, $3);
-    `;
-  await pool.query(insertQuery, [quote_id, req.body, "updated"]);
+  // const insertQuery = `
+  //     INSERT INTO quote_data (quote_id, body, type)
+  //     VALUES ($1, $2::json, $3);
+  //   `;
+  // await pool.query(insertQuery, [quote_id, req.body, "updated"]);
   await updateQuoteFunction(quote_id);
   res.send("Webhook updated successfully received.");
 });

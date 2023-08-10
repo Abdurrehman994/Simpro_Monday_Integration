@@ -1,15 +1,18 @@
 // In db.js
-const mysql = require("mysql");
+const mysql = require("mysql2/promise");
 
-const pool = mysql.createConnection({
-  host: process.env.DB_HOST,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-});
+async function getConnection() {
+  const pool = await mysql.createConnection({
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+    port: 8060,
+  });
+  return pool;
+}
 // pool.connect((err) => {
-//   if (err) throw err;
+//   if (err) throw err.message;
 //   console.log("Connected to MySQL Server!");
 // });
-
-module.exports = pool;
+module.exports = getConnection;

@@ -7,9 +7,9 @@ const pool = mysql.createConnection({
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
 });
-pool.connect((err) => {
-  if (err) throw err;
-  console.log("Connected to MySQL Server!");
-});
+// pool.connect((err) => {
+//   if (err) throw err;
+//   console.log("Connected to MySQL Server!");
+// });
 
 module.exports = pool;

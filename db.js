@@ -1,7 +1,7 @@
 // In db.js
 const mysql = require("mysql");
 
-const pool = new mysql({
+const pool = mysql.createConnection({
   host: process.env.DB_HOST,
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,

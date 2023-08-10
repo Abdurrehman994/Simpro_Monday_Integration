@@ -1,12 +1,15 @@
 // In db.js
-const { Pool } = require("pg");
+const mysql = require("mysql");
 
-// The secret connection string you copied earlier
-const connectionString =
-  "postgresql://postgres:oPkiJLl5SoIsJF425bVY@containers-us-west-100.railway.app:6616/railway";
-
-const pool = new Pool({
-  connectionString,
+const pool = new mysql({
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+});
+pool.connect((err) => {
+  if (err) throw err;
+  console.log("Connected to MySQL Server!");
 });
 
 module.exports = pool;

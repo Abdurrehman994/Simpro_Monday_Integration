@@ -7,7 +7,7 @@ async function getConnection() {
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
-    port: 8060,
+    port: process.env.DB_PORT,
   });
   return pool;
 }
@@ -15,4 +15,5 @@ async function getConnection() {
 //   if (err) throw err.message;
 //   console.log("Connected to MySQL Server!");
 // });
+
 module.exports = getConnection;

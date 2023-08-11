@@ -41,8 +41,8 @@ router.post("/simpro-create-quote", async (req, res) => {
     "created",
     "simpro",
   ]);
-  await createQuoteFunction(quote_id);
   pool.close();
+  await createQuoteFunction(quote_id);
   res.send("Webhook created successfully received.");
 });
 
@@ -74,10 +74,17 @@ router.post("/monday-update-webhook", async (req, res) => {
     const statusId = linkedPulseIds[0].linkedPulseId;
     console.log("pulseId", statusId);
     const insertQuery = `
-      INSERT INTO webhook_calls (quote_id, body, type, platform)
-      VALUES ($1, $2::json, $3, $4);
-    `;
-    pool.query(insertQuery, [pulseName, req.body, "updated", "monday"]);
+    INSERT INTO webhook_calls (quote_id, body, type, platform)
+    VALUES (?, ?, ?, ?);
+  `;
+    const pool = await getConnection();
+    await pool.query(insertQuery, [
+      pulseName,
+      JSON.stringify(req.body),
+      "updated",
+      "monday",
+    ]);
+    pool.close();
     await updateSimproQoute(statusId, pulseName);
   }
   res.status(200).send(req.body);

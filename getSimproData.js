@@ -1,4 +1,5 @@
 require("dotenv").config();
+const getConnection = require("./db");
 
 const axios = require("axios");
 // otherFile.js
@@ -10,14 +11,55 @@ const SIMPRO_API_KEY = process.env.SIMPRO_API_KEY;
 const apiUrl = "https://lpg.simprosuite.com/api";
 const MONDAY_API_KEY = process.env.MONDAY_API_KEY;
 
-const simproApiDetails = async (data) => {
-  const response = await axios.get(`${apiUrl}/v1.0/companies/0/${data}`, {
-    headers: {
-      Authorization: `Bearer ${SIMPRO_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-  });
-  return response;
+const simproApiDetails = async (data, quote_id = null) => {
+  const url = `${apiUrl}/v1.0/companies/0/${data}`;
+  try {
+    const response = await axios.get(url, {
+      headers: {
+        Authorization: `Bearer ${SIMPRO_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+    });
+    const insertQuery = `
+  INSERT INTO api_responses (quote_id,api_endpoint,response,monday_item_id, status_code, platform)
+  VALUES (?, ?, ?, ?, ?, ?);
+`;
+    const pool = await getConnection();
+    await pool.query(insertQuery, [
+      quote_id,
+      url,
+      JSON.stringify(response.data),
+      null,
+      response.status,
+      "simpro",
+    ]);
+    pool.close();
+    return response;
+  } catch (error) {
+    const insertQuery = `
+  INSERT INTO api_responses (quote_id,api_endpoint,response,monday_item_id, status_code, platform)
+  VALUES (?, ?, ?, ?, ?, ?);
+`;
+    const pool = await getConnection();
+    await pool.query(insertQuery, [
+      quote_id,
+      url,
+      JSON.stringify(error.response?.data ?? error.message),
+      null,
+      error.response?.status ?? -1,
+      "simpro",
+    ]);
+    pool.close();
+    // dbOperation(insertQuery, [
+    //   quote_id,
+    //   url,
+    //   JSON.stringify(error.response?.data ?? error.message),
+    //   null,
+    //   error.response?.status ?? -1,
+    //   "simpro",
+    // ]);
+    return null;
+  }
 };
 
 const getSiteDetails = async (siteId) => {
@@ -113,7 +155,7 @@ const getTimelinesDetails = async (quote_id) => {
 const getQuotes = async (quote_id) => {
   try {
     const data = `quotes/${quote_id}`;
-    const response = await simproApiDetails(data);
+    const response = await simproApiDetails(data, quote_id);
 
     let siteContact;
     if (response.data.SiteContact !== null) {

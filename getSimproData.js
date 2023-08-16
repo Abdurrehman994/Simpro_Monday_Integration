@@ -1,5 +1,5 @@
 require("dotenv").config();
-const getConnection = require("./db");
+const db = require("./db");
 
 const axios = require("axios");
 // otherFile.js
@@ -24,33 +24,60 @@ const simproApiDetails = async (data, quote_id = null) => {
   INSERT INTO api_responses (quote_id,api_endpoint,response,monday_item_id, status_code, platform)
   VALUES (?, ?, ?, ?, ?, ?);
 `;
-    const pool = await getConnection();
-    await pool.query(insertQuery, [
+    const params = [
       quote_id,
       url,
       JSON.stringify(response.data),
       null,
       response.status,
       "simpro",
-    ]);
-    pool.close();
+    ];
+    // console.log("params", params);
+    db.executeQuery(insertQuery, params)
+      .then(([rows, fields]) => {
+        // Handle query results
+        // console.log("rows", rows);
+      })
+      .catch((err) => {
+        // Handle errors
+        console.log(err.message);
+      });
+    // const pool = await getConnection();
+    // await pool.query(insertQuery, [
+    //   quote_id,
+    //   url,
+    //   JSON.stringify(response.data),
+    //   null,
+    //   response.status,
+    //   "simpro",
+    // ]);
+    // pool.close();
     return response;
   } catch (error) {
     const insertQuery = `
   INSERT INTO api_responses (quote_id,api_endpoint,response,monday_item_id, status_code, platform)
   VALUES (?, ?, ?, ?, ?, ?);
 `;
-    const pool = await getConnection();
-    await pool.query(insertQuery, [
+    const params = [
       quote_id,
       url,
       JSON.stringify(error.response?.data ?? error.message),
       null,
       error.response?.status ?? -1,
       "simpro",
-    ]);
-    pool.close();
-    // dbOperation(insertQuery, [
+    ];
+    // console.log("params", params);
+    db.executeQuery(insertQuery, params)
+      .then(([rows, fields]) => {
+        // Handle query results
+        console.log("rows", rows);
+      })
+      .catch((err) => {
+        // Handle errors
+        console.log(err.message);
+      });
+    // const pool = await getConnection();
+    // await pool.query(insertQuery, [
     //   quote_id,
     //   url,
     //   JSON.stringify(error.response?.data ?? error.message),
@@ -58,6 +85,7 @@ const simproApiDetails = async (data, quote_id = null) => {
     //   error.response?.status ?? -1,
     //   "simpro",
     // ]);
+    // pool.close();
     return null;
   }
 };

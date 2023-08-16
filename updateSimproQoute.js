@@ -1,6 +1,7 @@
 const { getStatusName } = require("./server.js");
 require("dotenv").config();
 const axios = require("axios");
+const db = require("./db");
 
 // const app = express();
 // app.use(express.json());
@@ -73,6 +74,18 @@ const updateSimproQoute = async (stausId, quoteId) => {
   const simproProjectStatusID = foundStatus ? foundStatus.ID : null;
   console.log("ID", simproProjectStatusID);
   const res = await updateQouteAPI(quoteId, simproProjectStatusID);
+  const updateQuery =
+    "UPDATE webhook_calls SET success = 1 WHERE quote_id = ?;";
+  const params = [quoteId];
+  db.executeQuery(updateQuery, params)
+    .then(([rows, fields]) => {
+      // Handle query results
+      // console.log("rows", rows);
+    })
+    .catch((err) => {
+      // Handle errors
+      console.log(err.message);
+    });
   // console.log("res", res);
   //   return await executeSimproAPI(updatedQuoteData, quoteId);
 };

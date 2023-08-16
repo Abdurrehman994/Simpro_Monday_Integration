@@ -3,7 +3,7 @@ const { createQuoteFunction } = require("./createQouteinMonday.js");
 const { updateQuoteFunction } = require("./updateQouteinMonday.js");
 const { updateSimproQoute } = require("./updateSimproQoute.js");
 const testingRoutes = require("./testingRoutes.js");
-const getConnection = require("./db");
+const db = require("./db");
 
 // Create an Express app and listen for incoming requests on port 3000
 const app = express();
@@ -30,18 +30,28 @@ router.post("/simpro-create-quote", async (req, res) => {
   console.log(req.body);
   const quote_id = req.body.reference.quoteID;
   console.log("quote_id", quote_id);
-  const insertQuery = `
-  INSERT INTO webhook_calls (quote_id, body, type, platform)
-  VALUES (?, ?, ?, ?);
-`;
-  const pool = await getConnection();
-  await pool.query(insertQuery, [
-    quote_id,
-    JSON.stringify(req.body),
-    "created",
-    "simpro",
-  ]);
-  pool.close();
+  const insertQuery =
+    "INSERT INTO webhook_calls (quote_id, body, type, platform)VALUES (?, ?, ?, ?)";
+  const params = [quote_id, JSON.stringify(req.body), "created", "simpro"];
+  // console.log("params", params);
+  db.executeQuery(insertQuery, params)
+    .then(([rows, fields]) => {
+      // Handle query results
+      // console.log("rows", rows);
+    })
+    .catch((err) => {
+      // Handle errors
+      console.log(err.message);
+    });
+
+  // const pool = await getConnection();
+  // await pool.query(insertQuery, [
+  //   quote_id,
+  //   JSON.stringify(req.body),
+  //   "created",
+  //   "simpro",
+  // ]);
+  // pool.close();
   await createQuoteFunction(quote_id);
   res.send("Webhook created successfully received.");
 });
@@ -51,17 +61,29 @@ router.post("/simpro-update-quote", async (req, res) => {
   const quote_id = req.body.reference.quoteID;
   console.log("quote_id", quote_id);
   const insertQuery = `
-  INSERT INTO webhook_calls (quote_id, body, type, platform)
-  VALUES (?, ?, ?, ?);
-`;
-  const pool = await getConnection();
-  await pool.query(insertQuery, [
-    quote_id,
-    JSON.stringify(req.body),
-    "updated",
-    "simpro",
-  ]);
-  pool.close();
+    INSERT INTO webhook_calls (quote_id, body, type, platform)
+    VALUES (?, ?, ?, ?);
+  `;
+  const params = [quote_id, JSON.stringify(req.body), "updated", "simpro"];
+  // console.log("params", params);
+  db.executeQuery(insertQuery, params)
+    .then(([rows, fields]) => {
+      // Handle query results
+      // console.log("rows", rows);
+    })
+    .catch((err) => {
+      // Handle errors
+      console.log(err.message);
+    });
+
+  //   const pool = await getConnection();
+  // await pool.query(insertQuery, [
+  //   quote_id,
+  //   JSON.stringify(req.body),
+  //   "updated",
+  //   "simpro",
+  // ]);
+  //   pool.close();
   await updateQuoteFunction(quote_id);
   res.send("Webhook updated successfully received.");
 });
@@ -74,17 +96,29 @@ router.post("/monday-update-webhook", async (req, res) => {
     const statusId = linkedPulseIds[0].linkedPulseId;
     console.log("pulseId", statusId);
     const insertQuery = `
-    INSERT INTO webhook_calls (quote_id, body, type, platform)
-    VALUES (?, ?, ?, ?);
-  `;
-    const pool = await getConnection();
-    await pool.query(insertQuery, [
-      pulseName,
-      JSON.stringify(req.body),
-      "updated",
-      "monday",
-    ]);
-    pool.close();
+      INSERT INTO webhook_calls (quote_id, body, type, platform)
+      VALUES (?, ?, ?, ?);
+    `;
+    const params = [pulseName, JSON.stringify(req.body), "updated", "monday"];
+    // console.log("params", params);
+    db.executeQuery(insertQuery, params)
+      .then(([rows, fields]) => {
+        // Handle query results
+        // console.log("rows", rows);
+      })
+      .catch((err) => {
+        // Handle errors
+        console.log(err.message);
+      });
+
+    //   const pool = await getConnection();
+    // await pool.query(insertQuery, [
+    //   pulseName,
+    //   JSON.stringify(req.body),
+    //   "updated",
+    //   "monday",
+    // ]);
+    //   pool.close();
     await updateSimproQoute(statusId, pulseName);
   }
   res.status(200).send(req.body);

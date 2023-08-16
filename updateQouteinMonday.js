@@ -1,7 +1,7 @@
 const { getQuotes } = require("./getSimproData.js"); // Import the createItem function from mondayAPI.js
 const { getItemId } = require("./server.js");
 const { executeAPI } = require("./createQouteinMonday.js"); // Import the createItem function from mondayAPI.js
-const getConnection = require("./db");
+const db = require("./db");
 
 const MONDAY_API_KEY = process.env.MONDAY_API_KEY;
 
@@ -185,9 +185,19 @@ async function updateQuoteFunction(Quote_id) {
       );
       const updateQuery =
         "UPDATE webhook_calls SET success = 1 WHERE quote_id = ?;";
-      const connection = await getConnection();
-      connection.query(updateQuery, [quote_id]);
-      connection.close();
+      const params = [quote_id];
+      db.executeQuery(updateQuery, params)
+        .then(([rows, fields]) => {
+          // Handle query results
+          // console.log("rows", rows);
+        })
+        .catch((err) => {
+          // Handle errors
+          console.log(err.message);
+        });
+      // const connection = await getConnection();
+      // connection.query(updateQuery, [quote_id]);
+      // connection.close();
       console.log("updateItemresponse", updateItemresponse);
     } else {
       console.log("item_id is null, updateItem will not be called.");

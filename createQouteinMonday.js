@@ -1,7 +1,7 @@
 const { getQuotes } = require("./getSimproData.js");
 const MONDAY_API_KEY = process.env.MONDAY_API_KEY;
 const axios = require("axios");
-const getConnection = require("./db");
+const db = require("./db");
 
 async function executeAPI(query) {
   try {
@@ -196,10 +196,20 @@ async function createQuoteFunction(Quote_id) {
       column_values
     );
     const updateQuery =
-      "UPDATE webhook_calls SET success = 1 WHERE quote_id = ?;";
-    const connection = await getConnection();
-    connection.query(updateQuery, [quote_id]);
-    connection.close();
+      "UPDATE webhook_calls SET success = 1 WHERE quote_id = ?";
+    const params = [quote_id];
+    db.executeQuery(updateQuery, params)
+      .then(([rows, fields]) => {
+        // Handle query results
+        // console.log("rows", rows);
+      })
+      .catch((err) => {
+        // Handle errors
+        console.log(err.message);
+      });
+    // const connection = await getConnection();
+    // connection.query(updateQuery, [quote_id]);
+    // connection.close();
     console.log("createItemresponse", createItemresponse);
     return createItemresponse;
   } catch (error) {

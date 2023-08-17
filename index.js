@@ -123,14 +123,12 @@ router.post("/monday-update-webhook", async (req, res) => {
   }
   res.status(200).send(req.body);
 });
+router.post("/monday-zSimpro-update-webhook", async (req, res) => {
+  console.log(JSON.stringify(req.body, 0, 2));
 
-// router.get("/quotes", async (req, res) => {
-//   const quotes = await pool.query(
-//     "INSERT INTO quotedata (qouteid) VALUES ($1);",
-//     [newQuoteId]
-//   );
-//   res.send({ quotes });
-// });
+  res.status(200).send(req.body);
+});
+
 // Mount the router middleware
 app.use(router);
 app.use(testingRoutes);

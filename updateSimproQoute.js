@@ -89,5 +89,30 @@ const updateSimproQoute = async (stausId, quoteId) => {
   // console.log("res", res);
   //   return await executeSimproAPI(updatedQuoteData, quoteId);
 };
+const updatezSimproQoute = async (statusName, quoteId) => {
+  const statusData = await executeSimproAPI();
+  console.log("statusData", statusData);
 
-module.exports = { updateSimproQoute };
+  const foundStatus = statusData.response.find(
+    (status) => status.Name === statusName
+  );
+  const simproProjectStatusID = foundStatus ? foundStatus.ID : null;
+  console.log("ID", simproProjectStatusID);
+  const res = await updateQouteAPI(quoteId, simproProjectStatusID);
+  const updateQuery =
+    "UPDATE webhook_calls SET success = 1 WHERE quote_id = ?;";
+  const params = [quoteId];
+  db.executeQuery(updateQuery, params)
+    .then(([rows, fields]) => {
+      // Handle query results
+      // console.log("rows", rows);
+    })
+    .catch((err) => {
+      // Handle errors
+      console.log(err.message);
+    });
+  // console.log("res", res);
+  //   return await executeSimproAPI(updatedQuoteData, quoteId);
+};
+
+module.exports = { updateSimproQoute, updatezSimproQoute };

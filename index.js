@@ -1,7 +1,10 @@
 const express = require("express");
 const { createQuoteFunction } = require("./createQouteinMonday.js");
 const { updateQuoteFunction } = require("./updateQouteinMonday.js");
-const { updateSimproQoute } = require("./updateSimproQoute.js");
+const {
+  updateSimproQoute,
+  updatezSimproQoute,
+} = require("./updateSimproQoute.js");
 const testingRoutes = require("./testingRoutes.js");
 const db = require("./db");
 
@@ -124,7 +127,12 @@ router.post("/monday-update-webhook", async (req, res) => {
   res.status(200).send(req.body);
 });
 router.post("/monday-zSimpro-update-webhook", async (req, res) => {
-  console.log(JSON.stringify(req.body, 0, 2));
+  // console.log(JSON.stringify(req.body, 0, 2));
+  const pulseName = req.body.event.pulseName;
+  console.log("pulseName", pulseName);
+  const simproStatusText = req.body.event.value.label.text;
+  console.log("simproStatusText", simproStatusText);
+  await updatezSimproQoute(simproStatusText, pulseName);
 
   res.status(200).send(req.body);
 });
